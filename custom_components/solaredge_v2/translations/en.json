@@ -55,5 +55,29 @@
         }
       }
     }
+  },
+  "services": {
+    "get_energy": {
+      "name": "Get energy",
+      "description": "Fetch PV production per bucket from SolarEdge (costs 1 API credit). DAY covers up to a month per call.",
+      "fields": {
+        "config_entry_id": {
+          "name": "SolarEdge site",
+          "description": "Which SolarEdge V2 entry to query (defaults to the first)."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Start of the range."
+        },
+        "end": {
+          "name": "End",
+          "description": "End of the range (defaults to now)."
+        },
+        "resolution": {
+          "name": "Resolution",
+          "description": "Bucket size."
+        }
+      }
+    }
   }
 }
