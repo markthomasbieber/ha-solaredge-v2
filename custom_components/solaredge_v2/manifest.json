@@ -1,0 +1,13 @@
+{
+  "domain": "solaredge_v2",
+  "name": "SolarEdge V2",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["application_credentials"],
+  "documentation": "https://api-docs.solaredge.com/docs/developer-platform",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://api-docs.solaredge.com/docs/developer-platform",
+  "requirements": [],
+  "version": "0.1.0"
+}
