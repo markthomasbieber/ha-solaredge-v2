@@ -31,8 +31,8 @@ The "today" sensors are only created if your site reports those fields. For exam
    - Copy the **Client ID** and **Client Secret**. The secret is shown only once.
 3. **Install this integration** by adding this repository from the Marketplace with *Add from link*, or by copying `custom_components/solaredge_v2` into `/config/custom_components/`. Then restart Home Assistant.
 4. **Application Credentials.** In Home Assistant, go to **Settings → Devices & services → ⋮ → Application credentials → Add**, choose SolarEdge V2, and paste the Client ID and Secret.
-5. **Add integration.** Go to **Add integration → SolarEdge V2**, sign in on SolarEdge Connect, and approve your site.
-6. **Enter your Site ID.** You'll find it in the Monitoring portal URL. The integration checks it with one API call.
+5. **Add integration.** Go to **Add integration → SolarEdge V2** and open the SolarEdge sign-in link it shows. Click **Approve**.
+6. **Paste the address back.** SolarEdge Connect sends you to `https://my.home-assistant.io/redirect/oauth/?code=…&site_id=…`. That page says *"This link has invalid parameters"*, which is expected. SolarEdge does not return the OAuth `state` that Home Assistant's automatic callback needs. Copy that full address into the integration's box within a few minutes. The integration reads the code and your Site ID from it, then exchanges the code for tokens. After that, tokens refresh automatically.
 
 > **Keeping your history:** to reuse `sensor.solaredge_current_power` / `sensor.solaredge_lifetime_energy`, delete the old (V1) SolarEdge integration entry **before** step 5. Statistics are kept by entity ID, so history continues.
 
