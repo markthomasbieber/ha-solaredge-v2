@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta, timezone
 from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
 from aiohttp import ClientError, ClientResponse, ClientResponseError, ClientSession
 
@@ -163,3 +164,21 @@ def site_name_from_details(details: dict[str, Any], site_id: int) -> str:
         if isinstance(candidate, dict) and candidate.get("name"):
             return str(candidate["name"])
     return f"SolarEdge {site_id}"
+
+
+def parse_callback(text: str) -> tuple[str | None, int | None]:
+    """Pull (code, site_id) out of the address SolarEdge redirected to.
+
+    Accepts the full URL, just its query string, or a bare authorization code.
+    """
+    text = (text or "").strip()
+    if not text:
+        return None, None
+    if "=" not in text and "?" not in text and "/" not in text:
+        return text, None
+    query = urlsplit(text).query if "://" in text else text.lstrip("?")
+    params = parse_qs(query)
+    code = (params.get("code") or [None])[0]
+    raw_site = (params.get("site_id") or params.get("siteId") or [None])[0]
+    site_id = int(raw_site) if raw_site and raw_site.isdigit() else None
+    return code, site_id

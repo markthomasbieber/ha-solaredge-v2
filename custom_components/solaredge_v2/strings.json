@@ -5,17 +5,21 @@
   "config": {
     "step": {
       "pick_implementation": {
-        "title": "Pick authentication method"
+        "title": "Pick a SolarEdge credential",
+        "data": {
+          "implementation": "Application credential"
+        }
       },
       "reauth_confirm": {
         "title": "Reconnect SolarEdge",
-        "description": "SolarEdge no longer accepts the saved sign-in (refresh tokens expire after 14 days without use). Sign in again to restore data."
+        "description": "SolarEdge no longer accepts the saved sign-in (refresh tokens expire after 14 days without use). Continue to sign in again."
       },
-      "site": {
-        "title": "Which SolarEdge site?",
-        "description": "Enter the Site ID you just approved on SolarEdge Connect. It is shown in the Monitoring portal URL (siteId=...) and in the mySolarEdge app under site details.",
+      "auth": {
+        "title": "Sign in with SolarEdge",
+        "description": "1. **[Open SolarEdge sign-in]({authorize_url})** and click **Approve**.\n2. You will land on a My Home Assistant page that says the link has invalid parameters. That is expected: SolarEdge does not send back the usual sign-in token.\n3. Copy the **full address** from that tab's address bar (it starts with `{redirect_url}?code=`) and paste it below within a few minutes.",
         "data": {
-          "site_id": "Site ID"
+          "callback_url": "Address from the address bar",
+          "site_id": "Site ID (only if the address has no site_id)"
         }
       }
     },
@@ -23,21 +27,16 @@
       "invalid_auth": "SolarEdge rejected the new token. Try signing in again.",
       "site_not_authorized": "This sign-in was not approved for that site. Run the sign-in again and pick this site on the consent screen.",
       "site_not_found": "SolarEdge does not know that Site ID.",
-      "cannot_connect": "Could not reach the SolarEdge API."
+      "cannot_connect": "Could not reach the SolarEdge API.",
+      "no_code": "That address has no code=... in it. Copy the whole address from the tab SolarEdge sent you to.",
+      "no_site_id": "That address has no site_id. Enter your Site ID in the second box.",
+      "invalid_code": "SolarEdge did not accept that code. Codes work once and expire quickly; use the new link above and paste the fresh address."
     },
     "abort": {
       "already_configured": "This SolarEdge site is already set up.",
       "already_in_progress": "Setup is already in progress.",
       "reauth_successful": "SolarEdge reconnected.",
-      "missing_credentials": "Add your SolarEdge Client ID and Client Secret under Application Credentials first.",
-      "missing_configuration": "The integration is not configured with application credentials.",
-      "authorize_url_timeout": "Timed out generating the SolarEdge sign-in link.",
-      "no_url_available": "No Home Assistant URL is available for the OAuth redirect.",
-      "oauth_error": "SolarEdge returned invalid token data.",
-      "oauth_failed": "Could not get a token from SolarEdge.",
-      "oauth_timeout": "Timed out waiting for SolarEdge.",
-      "oauth_unauthorized": "SolarEdge rejected the sign-in.",
-      "user_rejected_authorize": "Access was not approved on SolarEdge Connect."
+      "missing_credentials": "Add your SolarEdge Client ID and Client Secret under Application Credentials first."
     },
     "create_entry": {
       "default": "SolarEdge connected."

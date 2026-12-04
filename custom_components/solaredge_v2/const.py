@@ -14,6 +14,10 @@ TOKEN_URL = f"{API_BASE}/oauth2/token"
 
 # Only site-level data is needed; DEVICE_DATA is not requested.
 OAUTH_SCOPE = "SITE_DATA"
+# Registered as the app's redirect URL. SolarEdge Connect does not echo the OAuth
+# "state", so the browser lands here with ?code=...&site_id=... and the user
+# pastes that address back into the config flow.
+REDIRECT_URI = "https://my.home-assistant.io/redirect/oauth"
 
 CONF_SITE_ID = "site_id"
 CONF_SITE_NAME = "site_name"

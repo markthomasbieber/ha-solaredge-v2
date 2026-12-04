@@ -1,13 +1,17 @@
 {
   "domain": "solaredge_v2",
   "name": "SolarEdge V2",
-  "codeowners": [],
+  "codeowners": [
+    "@markthomasbieber"
+  ],
   "config_flow": true,
-  "dependencies": ["application_credentials"],
-  "documentation": "https://api-docs.solaredge.com/docs/developer-platform",
+  "dependencies": [
+    "application_credentials"
+  ],
+  "documentation": "https://github.com/markthomasbieber/ha-solaredge-v2",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://api-docs.solaredge.com/docs/developer-platform",
+  "issue_tracker": "https://github.com/markthomasbieber/ha-solaredge-v2/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }
