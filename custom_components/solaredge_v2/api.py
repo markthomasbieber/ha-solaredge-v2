@@ -141,6 +141,24 @@ class SolarEdgeV2Api:
                 return power_to_w(sample["value"], unit), sample.get("timestamp")
         return None, None
 
+    async def energy(
+        self, site_id: int, start: datetime, end: datetime, resolution: str = "DAY"
+    ) -> dict[str, Any]:
+        """GET /sites/{id}/energy (PV production per bucket, in Wh).
+
+        Range limits: QUARTER_HOUR 12 h, HOUR 24 h, DAY 1 month, WEEK 1 year,
+        MONTH 3 years. Each bucket's timestamp is the start of its window.
+        """
+        return await self._get(
+            f"/sites/{site_id}/energy",
+            {
+                "from": _iso_utc(start),
+                "to": _iso_utc(end),
+                "resolution": resolution,
+                "unit": "WH",
+            },
+        )
+
     async def lifetime_energy_wh(self, site_id: int) -> tuple[float | None, str | None]:
         """Return (Wh, lastUpdateTime) from the onboard lifetime counter."""
         data = await self._get(f"/sites/{site_id}/lifetime-energy")

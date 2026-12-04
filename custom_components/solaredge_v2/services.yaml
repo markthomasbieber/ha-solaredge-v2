@@ -1,0 +1,18 @@
+get_energy:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: solaredge_v2
+    start:
+      required: true
+      selector:
+        datetime:
+    end:
+      selector:
+        datetime:
+    resolution:
+      default: DAY
+      selector:
+        select:
+          options: [QUARTER_HOUR, HOUR, DAY, WEEK, MONTH, YEAR, TOTAL]
