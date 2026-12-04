@@ -180,6 +180,15 @@ def test_credit_limit_429_pauses_month():
     assert d.budget_mode == "exhausted"
 
 
+def test_parse_callback():
+    full = "https://my.home-assistant.io/redirect/oauth/?code=abc123&site_id=4275606"
+    assert api.parse_callback(full) == ("abc123", 4275606)
+    assert api.parse_callback("code=xyz&site_id=12") == ("xyz", 12)
+    assert api.parse_callback("  justacode  ") == ("justacode", None)
+    assert api.parse_callback("https://my.home-assistant.io/redirect/oauth/") == (None, None)
+    assert api.parse_callback("") == (None, None)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
