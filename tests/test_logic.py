@@ -107,6 +107,30 @@ def test_latest_power_skips_nulls_and_sends_utc():
     assert seen["from"].endswith("Z") and seen["resolution"] == "QUARTER_HOUR"
 
 
+def test_latest_power_skips_unfinished_interval():
+    cst = timezone(timedelta(hours=-6))
+    async def req(*a, **k):
+        return FakeResp(200, {"unit": "W", "values": [
+            {"timestamp": "2026-12-30T10:30:00-06:00", "value": 8600.0},
+            {"timestamp": "2026-12-30T10:45:00-06:00", "value": 9100.0},
+            {"timestamp": "2026-12-30T11:00:00-06:00", "value": 4354.9}]})
+    client = api.SolarEdgeV2Api(req)
+    # One minute into the 11:00 interval: use the finished 10:45 one.
+    now = datetime(2026, 12, 30, 11, 0, 58, tzinfo=cst)
+    assert run(client.latest_power(1, now)) == (9100.0, "2026-12-30T10:45:00-06:00")
+    # Same instant expressed in UTC.
+    assert run(client.latest_power(1, now.astimezone(timezone.utc)))[0] == 9100.0
+    # The 11:00 interval counts as soon as it has ended.
+    now = datetime(2026, 12, 30, 11, 15, tzinfo=cst)
+    assert run(client.latest_power(1, now)) == (4354.9, "2026-12-30T11:00:00-06:00")
+    # Only an unfinished interval available: no reading rather than a wrong one.
+    async def only(*a, **k):
+        return FakeResp(200, {"unit": "W", "values": [
+            {"timestamp": "2026-12-30T11:00:00-06:00", "value": 4354.9}]})
+    now = datetime(2026, 12, 30, 11, 0, 58, tzinfo=cst)
+    assert run(api.SolarEdgeV2Api(only).latest_power(1, now)) == (None, None)
+
+
 def make_coordinator(options=None):
     calls = []
     class FakeApi:
