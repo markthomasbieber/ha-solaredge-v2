@@ -18,6 +18,8 @@ _ENERGY_TO_WH = {"WH": 1.0, "KWH": 1_000.0, "MWH": 1_000_000.0, "GWH": 1_000_000
 # Power unit -> multiplier to W
 _POWER_TO_W = {"W": 1.0, "KW": 1_000.0, "MW": 1_000_000.0}
 
+_QUARTER_HOUR = timedelta(minutes=15)
+
 
 class SolarEdgeV2Error(Exception):
     """Generic API error."""
@@ -63,6 +65,17 @@ def power_to_w(value: float | None, unit: str | None) -> float | None:
 
 def _iso_utc(dt: datetime) -> str:
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _interval_unfinished(start: Any, now: datetime) -> bool:
+    """Return True if the quarter-hour interval beginning at start is still running."""
+    try:
+        begin = datetime.fromisoformat(start)
+    except (TypeError, ValueError):
+        return False
+    if begin.tzinfo is None:
+        return False
+    return begin + _QUARTER_HOUR > now
 
 
 class SolarEdgeV2Api:
@@ -122,9 +135,11 @@ class SolarEdgeV2Api:
         return await self._get(f"/sites/{site_id}/overview")
 
     async def latest_power(self, site_id: int, now: datetime) -> tuple[float | None, str | None]:
-        """Return (watts, bucket_start) for the most recent quarter-hour bucket.
+        """Return (watts, bucket_start) for the latest finished quarter-hour bucket.
 
         Queries the last 90 minutes only (QUARTER_HOUR allows up to 12 h).
+        The bucket still in progress is skipped: SolarEdge reports it from
+        partial data, so it reads far too low just after a quarter hour starts.
         """
         data = await self._get(
             f"/sites/{site_id}/power",
@@ -137,8 +152,11 @@ class SolarEdgeV2Api:
         )
         unit = data.get("unit", "W")
         for sample in reversed(data.get("values") or []):
-            if sample.get("value") is not None:
-                return power_to_w(sample["value"], unit), sample.get("timestamp")
+            if sample.get("value") is None:
+                continue
+            if _interval_unfinished(sample.get("timestamp"), now):
+                continue
+            return power_to_w(sample["value"], unit), sample.get("timestamp")
         return None, None
 
     async def energy(
